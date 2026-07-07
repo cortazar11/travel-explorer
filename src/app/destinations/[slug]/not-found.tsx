@@ -8,7 +8,7 @@ export default function NotFound() {
       </h1>
 
       <p className="mt-4 text-gray-600">
-        We couldn't find the destination you're looking for.
+        We couldnot find the destination you are looking for.
       </p>
 
       <Link

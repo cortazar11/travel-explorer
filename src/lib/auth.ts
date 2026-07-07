@@ -4,9 +4,10 @@ import bcrypt from "bcryptjs";
 import NextAuth from "next-auth/next";
 import GitHub from "next-auth/providers/github";
 import { PrismaAdapter } from "@next-auth/prisma-adapter";
+import type { NextAuthOptions } from "next-auth";
 
 
-export const authOptions = {
+export const authOptions: NextAuthOptions = {
   adapter: PrismaAdapter(prisma),
   providers: [
     Credentials({
@@ -23,6 +24,9 @@ export const authOptions = {
         });
 
         if (!user) return null;
+
+        if (!user.password) return null;
+
 
         const valid = await bcrypt.compare(
           credentials.password as string,
@@ -47,6 +51,23 @@ export const authOptions = {
   session: {
     strategy: "jwt" as const,
   },
+  callbacks: {
+      async jwt({ token, user }) {
+        if (user) {
+          token.id = user.id;
+        }
+
+        return token;
+      },
+
+      async session({ session, token }) {
+        if (session.user) {
+          session.user.id = token.id as string;
+        }
+
+        return session;
+      },
+    },
 };
 
 export default NextAuth(authOptions)
