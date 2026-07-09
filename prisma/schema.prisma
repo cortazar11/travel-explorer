@@ -29,7 +29,7 @@ model User {
 
   favorites Favorite[]
 
-  
+  trips Trip[]
 }
 
 model Account {
@@ -84,6 +84,7 @@ model Destination {
   updatedAt   DateTime @updatedAt
 
   favorites Favorite[]
+  trips TripDestination[]
 }
 
 model Favorite {
@@ -98,4 +99,30 @@ model Favorite {
   destination   Destination  @relation(fields: [destinationId], references: [id], onDelete: Cascade)
 
   @@unique([userId, destinationId])
+}
+
+model Trip {
+  id        String   @id @default(cuid())
+
+  name      String
+
+  userId    String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  destinations TripDestination[]
+}
+
+model TripDestination {
+  tripId        String
+  destinationId String
+
+  trip Trip @relation(fields: [tripId], references: [id], onDelete: Cascade)
+
+  destination Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+
+  @@id([tripId, destinationId])
 }
